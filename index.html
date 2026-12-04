@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08070d">
+  <title>RYDE_TJ — Интернет-магазин</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">R</span><span>ryde<span class="purple">_tj</span><small>ИНТЕРНЕТ-МАГАЗИН</small></span></a>
+    <nav><a href="#catalog">Каталог</a><a href="#how">Доставка</a><a href="#contacts">Контакты</a></nav>
+    <div class="top-actions"><button id="cart-open" class="outline">Корзина <b id="cart-count">0</b></button><button id="auth-open" class="primary">Войти</button></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">RYDE_TJ • ONLINE STORE</p>
+        <h1>Стиль.<br><span>Качество.</span><br>Доступность.</h1>
+        <p class="muted">Одежда и аксессуары с удобным заказом онлайн.</p>
+        <a class="primary link-button" href="#catalog">Перейти в каталог →</a>
+      </div>
+      <div class="hero-art"><div class="orbit">R</div><div class="hero-note">ТВОЙ СТИЛЬ<br><strong>НАША МИССИЯ</strong></div></div>
+    </section>
+
+    <section class="benefits" id="how">
+      <div>🚚 <span>Доставка<br><small>по договорённости</small></span></div>
+      <div>🛡️ <span>Качество<br><small>проверка товара</small></span></div>
+      <div>☎️ <span>Поддержка<br><small>через Telegram</small></span></div>
+      <div>↩️ <span>Удобный заказ<br><small>с телефона</small></span></div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="section-head"><div><p class="eyebrow">ВЫБИРАЙ СВОЁ</p><h2>Каталог товаров</h2></div><input id="search" class="search" placeholder="Поиск товаров…"></div>
+      <div id="categories" class="chips">
+        <button class="chip active" data-category="all">Все</button>
+        <button class="chip" data-category="Куртки">Куртки</button>
+        <button class="chip" data-category="Пальто">Пальто</button>
+        <button class="chip" data-category="Худи">Худи</button>
+        <button class="chip" data-category="Рубашки">Рубашки</button>
+        <button class="chip" data-category="Брюки">Брюки</button>
+        <button class="chip" data-category="Обувь">Обувь</button>
+      </div>
+      <div id="products" class="product-grid"><div class="empty">Подключи Supabase, чтобы загрузить товары.</div></div>
+    </section>
+
+    <section class="section admin-section hidden" id="admin">
+      <div class="section-head"><div><p class="eyebrow">ТОЛЬКО ДЛЯ АДМИНИСТРАТОРА</p><h2>Панель управления</h2></div><button id="sign-out" class="outline">Выйти</button></div>
+      <div class="admin-grid">
+        <form id="product-form" class="panel">
+          <h3>Добавить товар</h3>
+          <label>Название<input name="name" required maxlength="100" placeholder="Например, Куртка зимняя"></label>
+          <label>Категория<input name="category" required placeholder="Куртки"></label>
+          <label>Цена (сомонӣ)<input name="price" type="number" min="0.01" step="0.01" required></label>
+          <label>Размеры<input name="sizes" placeholder="S, M, L, XL"></label>
+          <label>Цвет<input name="color" placeholder="Черный"></label>
+          <label>Ссылка на фото<input name="image_url" type="url" placeholder="https://..."></label>
+          <label>Описание<textarea name="description" rows="3"></textarea></label>
+          <button class="primary" type="submit">Добавить товар</button>
+          <p class="hint">Для первой версии укажи прямую HTTPS-ссылку на фото. Загрузка файлов в хранилище подключается отдельно.</p>
+        </form>
+        <div class="panel">
+          <h3>Последние заказы</h3>
+          <div id="admin-orders" class="orders-list">Пока нет заказов.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contacts"><div class="brand"><span class="brand-mark">R</span><span>ryde<span class="purple">_tj</span><small>ИНТЕРНЕТ-МАГАЗИН</small></span></div><p>Instagram: <a href="https://instagram.com/ryde_tj" target="_blank" rel="noreferrer">@ryde_tj</a> · Telegram: <a href="https://t.me/mementomori20033" target="_blank" rel="noreferrer">@mementomori20033</a></p><small>© 2026 RYDE_TJ</small></footer>
+
+  <dialog id="auth-dialog" class="dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="Закрыть">×</button></form>
+    <h2>Вход по номеру телефона</h2>
+    <p class="muted">Введи номер в международном формате, например +992XXXXXXXXX.</p>
+    <form id="phone-form"><label>Номер телефона<input id="phone" type="tel" placeholder="+992XXXXXXXXX" required></label><button class="primary" type="submit">Отправить SMS-код</button></form>
+    <form id="otp-form" class="hidden"><label>Код из SMS<input id="otp" inputmode="numeric" autocomplete="one-time-code" required></label><button class="primary" type="submit">Подтвердить</button></form>
+    <p id="auth-message" class="hint"></p>
+  </dialog>
+
+  <dialog id="cart-dialog" class="dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="Закрыть">×</button></form>
+    <h2>Корзина</h2><div id="cart-items"></div><p class="total">Итого: <strong id="cart-total">0 TJS</strong></p>
+    <form id="checkout-form">
+      <label>Ном ва насаб<input name="customer_name" required placeholder="Номи шумо"></label>
+      <label>Телефон<input name="phone" type="tel" required placeholder="+992XXXXXXXXX"></label>
+      <label>Суроға / маҳалли қабул<input name="address" required placeholder="Шаҳр, маҳалла"></label>
+      <label>Тарзи пардохт<select name="payment_method"><option value="cash">Нақдӣ ҳангоми қабул</option><option value="online">Пардохти онлайн (пас аз пайвастшавӣ)</option></select></label>
+      <button class="primary" type="submit">Фармоиш додан</button>
+      <p class="hint">Пардохти онлайн то пайваст кардани провайдери пардохт фаъол намешавад.</p>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
